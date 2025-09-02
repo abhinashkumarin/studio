@@ -67,6 +67,7 @@ export default function LocationSearch() {
                     key={location.id}
                     onSelect={() => handleSelectLocation(location)}
                     className="cursor-pointer"
+                    value={`${location.name} ${location.building} ${location.type}`}
                   >
                     {locationIcons[location.type]}
                     <span>{location.name}</span>
