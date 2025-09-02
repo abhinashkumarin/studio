@@ -150,12 +150,14 @@ export default function AdminPage() {
   const [editingLocation, setEditingLocation] = useState<Location | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState('');
+  const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
     // In a real app, you'd fetch this data.
     // For this mock, we ensure client-side only state.
     setLocations(initialLocations);
+    setIsClient(true);
   }, []);
 
   const handleSaveLocation = (location: Location) => {
@@ -184,6 +186,10 @@ export default function AdminPage() {
     console.log("Sending notification:", notificationMessage);
     toast({ title: 'Notification Sent', description: 'Your message has been broadcasted.' });
     setNotificationMessage('');
+  }
+
+  if (!isClient) {
+    return null;
   }
 
   return (

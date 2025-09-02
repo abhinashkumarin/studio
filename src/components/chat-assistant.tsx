@@ -47,11 +47,13 @@ const ChatAssistant = ({ children }: { children?: ReactNode }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
 
   const speechRecognition = useRef<any>(null);
 
   useEffect(() => {
+    setIsClient(true);
     if (typeof window !== 'undefined') {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRecognition) {
@@ -151,8 +153,12 @@ const ChatAssistant = ({ children }: { children?: ReactNode }) => {
   
   const handleExternalQuery = (query: string) => {
     setInput(query);
-    handleSubmit({ preventDefault: () => {} });
+    handleSubmit({ preventDefault: () => {} }, query);
   };
+  
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <ChatContext.Provider value={{ isOpen, setIsOpen, handleExternalQuery }}>

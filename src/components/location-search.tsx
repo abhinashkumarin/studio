@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useContext, createContext } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import {
   Search,
   Building,
@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/command';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
-import { ChatContext, ChatContextType } from './chat-assistant';
+import { ChatContext } from './chat-assistant';
 
 const locationIcons = {
   classroom: <DoorClosed className="mr-2 h-4 w-4" />,
@@ -34,9 +34,15 @@ const locationIcons = {
 
 export default function LocationSearch() {
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+  const [isClient, setIsClient] = useState(false);
   const chatContext = useContext(ChatContext);
 
-  const handleSelectLocation = (location: Location) => {
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const handleSelectLocation = (locationId: string) => {
+    const location = locations.find(l => l.id === locationId) || null;
     setSelectedLocation(location);
   };
   
@@ -46,6 +52,10 @@ export default function LocationSearch() {
       const query = `How do I get to ${selectedLocation.name}, ${selectedLocation.building}?`;
       chatContext.handleExternalQuery(query);
     }
+  }
+
+  if (!isClient) {
+    return null;
   }
 
   return (
@@ -65,9 +75,9 @@ export default function LocationSearch() {
                 {locations.map((location) => (
                   <CommandItem
                     key={location.id}
-                    onSelect={() => handleSelectLocation(location)}
+                    onSelect={() => handleSelectLocation(location.id)}
                     className="cursor-pointer"
-                    value={`${location.name} ${location.building} ${location.type}`}
+                    value={location.id}
                   >
                     {locationIcons[location.type]}
                     <span>{location.name}</span>
